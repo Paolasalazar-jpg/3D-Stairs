@@ -234,13 +234,13 @@ function setColour(k) {
 var c = colours[k]; if (!c) return; cur = k;
 if (dot) dot.style.setProperty('background-image', 'url(\'' + c.img + '\')', 'important');
 root.querySelectorAll('.nx-sw a').forEach(function (b, i) { b.classList.toggle('is-on', i === k); });
-if (nm) nm.textContent = c.name;
+if (nm) nm.textContent = c.label || c.name;
 loadWood(c.tex || c.img);
 }
 root.querySelectorAll('.nx-sw a').forEach(function (b) {
 var k = +b.dataset.k, c = colours[k];
-b.addEventListener('mouseenter', function () { if (nm) nm.textContent = c.name; });
-b.addEventListener('mouseleave', function () { if (nm && colours[cur]) nm.textContent = colours[cur].name; });
+b.addEventListener('mouseenter', function () { if (nm) nm.textContent = c.label || c.name; });
+b.addEventListener('mouseleave', function () { if (nm && colours[cur]) nm.textContent = colours[cur].label || colours[cur].name; });
 b.addEventListener('click', function (e) {
 if (k === cur || !c.url) { e.preventDefault(); setColour(k); return; }
 try { sessionStorage.setItem('nx-open', 'colours'); } catch (err) {}
@@ -298,7 +298,8 @@ vb.classList.add('ns-nx-hide'); body.classList.add('ns-nx-page');
 var colours = [].map.call(ymal.querySelectorAll('.ns-ymal-item'), function (a) {
 var im = a.querySelector('img'); var src = ((im && (im.getAttribute('data-src') || im.currentSrc || im.src)) || '').split('?')[0];
 var link = a.matches('a') ? a : (a.querySelector('a') || a.closest('a'));
-return { name: a.innerText.replace(/^\s*\d+\s*/, '').replace(/\s+/g, ' ').trim(), img: src + '?format=300w', tex: src + '?format=1500w', url: link ? link.getAttribute('href') : '', current: a.classList.contains('is-current') };
+var code = ((a.innerText.match(/^\s*(\d{4,})/) || [])[1]) || ''; var name = a.innerText.replace(/^\s*\d+\s*/, '').replace(/\s+/g, ' ').trim();
+return { name: name, code: code, label: code ? name + ' | ' + code : name, img: src + '?format=300w', tex: src + '?format=1500w', url: link ? link.getAttribute('href') : '', current: a.classList.contains('is-current') };
 });
 var ex = document.querySelector('section#p-explore'), texts = null, title = '';
 if (ex) {
@@ -327,9 +328,9 @@ new MutationObserver(sync).observe(vb, { attributes: true, attributeFilter: ['cl
 var gal = document.querySelector('section.ns-gallery') || document.querySelector('section#p-hero ~ section.gallery-section');
 if (gal && colours.length > 1 && !gal.querySelector('.nx-gsw')) {
 var row = document.createElement('div'); row.className = 'nx-gsw';
-var curName = (colours.filter(function (c) { return c.current; })[0] || {}).name || '';
+var curC2 = colours.filter(function (c) { return c.current; })[0] || {}; var curName = curC2.label || curC2.name || '';
 row.innerHTML = '<div class="nx-sw">' + colours.map(function (c) {
-return '<a href="' + (c.url || '#') + '" class="' + (c.current ? 'is-on' : '') + '" aria-label="' + c.name + '" title="' + c.name + '" data-name="' + c.name + '"><i class="nx-swi" style="background-image:url(\'' + c.img + '\') !important"></i></a>';
+return '<a href="' + (c.url || '#') + '" class="' + (c.current ? 'is-on' : '') + '" aria-label="' + c.name + '" title="' + c.name + '" data-name="' + (c.label || c.name) + '"><i class="nx-swi" style="background-image:url(\'' + c.img + '\') !important"></i></a>';
 }).join('') + '</div><div class="nx-swname">' + curName + '</div>';
 var nmG = row.querySelector('.nx-swname');
 row.querySelectorAll('a').forEach(function (a) {
