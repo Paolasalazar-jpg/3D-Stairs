@@ -237,6 +237,7 @@ if (dot) dot.style.setProperty('background-image', 'url(\'' + c.img + '\')', 'im
 root.querySelectorAll('.nx-sw a').forEach(function (b, i) { b.classList.toggle('is-on', i === k); });
 if (nm) nm.textContent = c.label || c.name;
 loadWood(c.tex || c.img);
+if (c.video) { opts.video = c.video; if (vid && vid.getAttribute('src') !== c.video) { vid.src = c.video; if (panel.classList.contains('is-video')) vid.play().catch(function () {}); } }
 }
 root.querySelectorAll('.nx-sw a').forEach(function (b) {
 var k = +b.dataset.k, c = colours[k];
@@ -317,11 +318,15 @@ var here = location.pathname.replace(/\/$/, '');
 colours.forEach(function (c) {
 if (h1 && c.name.toLowerCase() === h1) c.current = true;
 if (c.url && c.url.replace(/[?#].*$/, '').replace(/\/$/, '') === here) c.current = true;
+if (c.code && document.title.indexOf('(' + c.code + ')') > -1) c.current = true;
+if (c.url && here.replace(/^\/fr(?=\/)/, '') === c.url.replace(/^https?:\/\/[^/]+/, '').replace(/^\/fr(?=\/)/, '').replace(/[?#].*$/, '').replace(/\/$/, '')) c.current = true;
 });
 var src = v.currentSrc || v.getAttribute('src') || (v.querySelector('source') || {}).src;
-var VID = { 'antique sawmill oak': 'Antique_Sawmill', 'pewter oak': 'Pewter', 'espresso oak': 'Espresso', 'chestnut oak': 'Chestnut', 'classic oak': 'Classic', 'cinnamon oak': 'Cinnamon', 'summer wheat oak': 'Summer_Wheat' };
-var curC = colours.filter(function (c) { return c.current; })[0], vk = curC && VID[curC.name.toLowerCase()];
-if (vk && window.__nxBase) src = window.__nxBase + 'assembly/NuStairz_' + vk + '_white.mp4';
+/* assembly video for each colour, picked by product number so renaming a colour never breaks it */
+var VID = { '11000': 'Pewter', '11001': 'Espresso', '11002': 'Chestnut', '11003': 'Antique_Sawmill', '11004': 'Classic', '11005': 'Cinnamon', '11006': 'Summer_Wheat' };
+colours.forEach(function (c) { if (VID[c.code] && window.__nxBase) c.video = window.__nxBase + 'assembly/NuStairz_' + VID[c.code] + '_white.mp4'; });
+var curC = colours.filter(function (c) { return c.current; })[0];
+if (curC && curC.video) src = curC.video;
 NS3D(wrap, { colours: colours, video: src, texts: texts, title: '' }).catch(function (e) { console.error('NS3D', e); });
 function sync() { wrap.style.display = vb.classList.contains('ns-video-off') ? 'none' : ''; }
 new MutationObserver(sync).observe(vb, { attributes: true, attributeFilter: ['class'] });
